@@ -1,7 +1,7 @@
 # Tutoring skills
 
 - **tutor-me** — Socratic tutoring in one chat. Say “tutor me on …”.
-- **tutor-with-docs** — Same, but saves progress to `~/.tutor-notes/` (`NOTES.md` + misconceptions).
+- **tutor-with-notes** — Same, but saves progress to `~/.tutor-notes/` (`NOTES.md` + misconceptions).
 
 Inspired by [Matt Pocock’s grill-me / grill-with-docs](https://github.com/mattpocock/skills).
 

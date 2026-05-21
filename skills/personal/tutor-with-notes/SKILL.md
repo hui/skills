@@ -1,5 +1,5 @@
 ---
-name: tutor-with-docs
+name: tutor-with-notes
 description: Tutoring session that teaches a topic, tracks mastery, and persists what you learned in NOTES.md plus a misconception log — so future sessions skip what you already know and you can re-read past insights. Use when the user wants to learn or review a topic with progress recorded across sessions.
 ---
 

@@ -7,7 +7,7 @@
 | Skill | Description |
 |-------|-------------|
 | [tutor-me](skills/personal/tutor-me/) | Socratic tutoring in one session |
-| [tutor-with-docs](skills/personal/tutor-with-docs/) | Same, with notes in `~/.tutor-notes/` |
+| [tutor-with-notes](skills/personal/tutor-with-notes/) | Same, with notes in `~/.tutor-notes/` |
 
 Details: [skills/personal/README.md](skills/personal/README.md)
 
