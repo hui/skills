@@ -8,8 +8,9 @@
 |-------|-------------|
 | [tutor-me](skills/personal/tutor-me/) | Socratic tutoring in one session |
 | [tutor-with-notes](skills/personal/tutor-with-notes/) | Same, with notes in `~/.tutor-notes/` |
+| [building-mcp-cards](skills/engineering/building-mcp-cards/) | Build and test MCP Apps cards for Claude, ChatGPT, Grok, and Amp |
 
-Details: [skills/personal/README.md](skills/personal/README.md)
+Details: [skills/personal/README.md](skills/personal/README.md), [skills/engineering/README.md](skills/engineering/README.md)
 
 ## Install
 

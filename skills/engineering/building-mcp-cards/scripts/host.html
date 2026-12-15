@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>MCP card stand-in host</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 24px;
+      font: 14px system-ui;
+      background: #f4f4f2;
+      color: #1d1d1b;
+    }
+    body.dark {
+      background: #1f1f1e;
+      color: #eee;
+    }
+    iframe {
+      display: block;
+      border: 1px solid #d6d6d0;
+      border-radius: 12px;
+      background: transparent;
+    }
+    body.dark iframe {
+      border-color: #3a3a38;
+    }
+  </style>
+  <body>
+    <iframe id="card" sandbox="allow-scripts" title="Card"></iframe>
+    <script>
+      // Plays the host side of the MCP Apps bridge for local card previews.
+      const params = new URLSearchParams(location.search);
+      const frame = document.getElementById("card");
+      let fixture = { input: {}, result: { content: [], structuredContent: {} }, calls: {} };
+      let dark = params.has("dark");
+      window.calls = [];
+      window.size = null;
+
+      const styles = () => ({
+        variables: dark
+          ? {
+              "--color-text-primary": "#eeeeec",
+              "--color-text-secondary": "#a9a9a4",
+              "--color-border-tertiary": "#3a3a38",
+            }
+          : {
+              "--color-text-primary": "#1d1d1b",
+              "--color-text-secondary": "#6b6b66",
+              "--color-border-tertiary": "#e3e3de",
+            },
+      });
+      const context = () => ({
+        theme: dark ? "dark" : "light",
+        styles: styles(),
+        displayMode: "inline",
+      });
+      const post = (message) =>
+        frame.contentWindow.postMessage({ jsonrpc: "2.0", ...message }, "*");
+      window.send = (name, params) => post({ method: `ui/notifications/${name}`, params });
+      window.theme = (name) => {
+        dark = name === "dark";
+        document.body.classList.toggle("dark", dark);
+        send("host-context-changed", context());
+      };
+
+      window.addEventListener("message", ({ data, source }) => {
+        if (source !== frame.contentWindow || data?.jsonrpc !== "2.0") return;
+        const reply = (result) => post({ id: data.id, result });
+        switch (data.method) {
+          case "ui/initialize":
+            return reply({
+              protocolVersion: data.params?.protocolVersion,
+              hostInfo: { name: "Stand-in host", version: "1.0.0" },
+              hostCapabilities: params.has("readonly") ? {} : { serverTools: {}, openLinks: {} },
+              hostContext: context(),
+            });
+          case "ui/notifications/initialized":
+            if (params.has("pause")) return;
+            send("tool-input", { arguments: fixture.input });
+            return send("tool-result", fixture.result);
+          case "ui/notifications/size-changed":
+            window.size = data.params;
+            if (data.params?.height) frame.style.height = `${data.params.height}px`;
+            return;
+          case "tools/call": {
+            window.calls.push(data.params);
+            const answer = fixture.calls?.[data.params?.name] ?? {
+              error: `No fixture for ${data.params?.name}`,
+            };
+            const result = {
+              isError: "error" in answer,
+              content: [{ type: "text", text: JSON.stringify(answer) }],
+              structuredContent: answer,
+            };
+            return setTimeout(() => reply(result), Number(params.get("delay") ?? 400));
+          }
+          case "ui/open-link":
+            window.calls.push({ name: "ui/open-link", arguments: data.params });
+            return reply({});
+          default:
+            if (data.id !== undefined) reply({});
+        }
+      });
+
+      (async () => {
+        document.body.classList.toggle("dark", dark);
+        frame.style.width = `${params.get("width") ?? 480}px`;
+        frame.style.height = "600px";
+        if (params.get("result"))
+          fixture = { ...fixture, ...(await (await fetch(params.get("result"))).json()) };
+        frame.src = params.get("card") ?? "card.html";
+      })();
+    </script>
+  </body>
+</html>
