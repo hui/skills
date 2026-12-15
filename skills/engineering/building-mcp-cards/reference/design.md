@@ -21,7 +21,11 @@ The goal is a card that feels like the chat host's own feature. A common first a
 
 ## Actions
 
-- Put **at most two actions** at the bottom of the expanded row, with one primary. Keep them visible. No menus, popovers, or nested navigation.
+- Put direct actions at the bottom of the expanded row, **up to three**, with one primary. Keep them visible. No menus, popovers, or nested navigation.
+- **Make reversible choices one click.** A choice like Keep / Defer / Exclude gets one button per option, each sending its value directly, not a radio group plus Confirm. Users read a two-step choice as a broken button.
+- Keep a confirmation step only when one click could do real damage: bulk writes (for example importing 20 rows), changes that can't be undone (cancelling the rest of an import), and actions that force someone to redo a review (pausing a batch that's awaiting approval). If the card already shows the full preview of what will be saved, saving it needs no extra confirmation.
+- Actions that need input, such as a new date with a reason or a draft edit, stay as an inline form.
+- Make the primary action the last button, and order choices so the most likely one is last (Exclude, Defer, Keep). If the current value hides one choice, the next one becomes primary. That's fine.
 - Handle direct edits in the card, such as mark done or a new date. Leave anything that needs interpretation to chat.
 - Make edits safe: require a reason where it matters, offer shortcuts (Tomorrow, In 3 days, Next Monday) counted from today, disable shortcuts that aren't later than the current value, and keep the time of day on timed records.
 - Use a `<textarea>` for multi-line text such as email drafts, so line breaks survive.

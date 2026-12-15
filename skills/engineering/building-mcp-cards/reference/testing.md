@@ -46,7 +46,7 @@ Capture each state at 320px and desktop width, in light and dark, with `agent-br
 - `document.documentElement.scrollWidth === 320` at 320px, meaning no horizontal scroll.
 - Every control has an accessible name. Check the console for errors at the end.
 
-Assert behavior through `window.calls`, for example that Mark done sent exactly one `card_mark_done` with `version: 3` and a new `requestId` on retry. Record a short clip of the main write flow at 15 fps.
+Assert behavior through `window.calls`, for example that Mark done sent exactly one `card_mark_done` with `version: 3` and a new `requestId` on retry, and that one click on Keep sent one call with `decision: "selected"` and opened no form. Check hover colors with `getComputedStyle`, not by eye. Record a short clip of the main write flow at 15 fps.
 
 ## Server tests
 
@@ -58,6 +58,7 @@ Keep these in the project's test suite:
 - A display call from a client declaring the `io.modelcontextprotocol/ui` extension gets a `display` hint. A client with `{}` capabilities and a plain lookup get none.
 - App-only tools are missing from any tool catalog the model reads.
 - Tool and card versions are pinned, so a missed bump fails.
+- Each action's contract: label, tool, `args`, and no `confirm` or `choices` on one-click actions. Find actions by label, not position, so reordering buttons doesn't break the test.
 - Pure logic such as date shortcuts gets unit tests with boundary dates (Sunday, Monday, month end, leap day, time zones).
 
 ## Release checklist for every card

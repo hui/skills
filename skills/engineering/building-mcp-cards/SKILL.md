@@ -18,8 +18,8 @@ An MCP card is a self-contained HTML page that a chat host renders in a sandboxe
 1. **Split display tools from lookups.** Every call to a tool with `_meta.ui.resourceUri` renders a card, and you can't turn that off per call. Keep `search_*` and `list_*` card-less for the model's background lookups. Add one `show_*` tool per card, described as "Call it once per answer". Put card-only actions in `card_*` tools with `_meta.ui.visibility: ["app"]`. See [reference/server.md](reference/server.md).
 2. **Tell the model the card is on screen.** No host tells it, so the model repeats the rows as a Markdown table. Say so in the tool description, add a `display` hint to `structuredContent`, and add `openai/widgetDescription` to the resource. See [reference/server.md](reference/server.md#stop-the-model-repeating-the-card).
 3. **Build the card as one inlined HTML file.** Bundle JS, CSS, fonts, and icons into a single file with no `<script src>` or `<link rel=stylesheet>`, so it needs no CSP domains. Use `@modelcontextprotocol/ext-apps` `App`, and validate `structuredContent` with zod before rendering. See [reference/card.md](reference/card.md).
-4. **Design it like a built-in host feature.** Follow [reference/design.md](reference/design.md): no logo, no inner frame, a transparent background, host theme tokens, 5 rows per page, at most two actions.
-5. **Version the `ui://` URI** (`tasks-v4.html`) and bump it whenever the card HTML changes. Hosts cache resources by URI.
+4. **Design it like a built-in host feature.** Follow [reference/design.md](reference/design.md): no logo, no inner frame, a transparent background, host theme tokens, 5 rows per page, up to three one-click actions.
+5. **Version the `ui://` URI** (`tasks-v4.html`) and bump it whenever the card HTML changes. Hosts cache resources by URI. When several cards share a stylesheet or shell, a change there changes every bundle, so bump every URI that includes it.
 6. **Test in the stand-in host** with [scripts/host.html](scripts/host.html), covering every state in [reference/testing.md](reference/testing.md). Then check each real host with the release checklist. A local preview checks layout only.
 
 When a card misbehaves, check [reference/bugs.md](reference/bugs.md) first. It lists known bugs with their root causes and fixes.
@@ -28,6 +28,7 @@ When a card misbehaves, check [reference/bugs.md](reference/bugs.md) first. It l
 
 - Keep `content` a useful text result. Hosts without cards, and Claude's model, only see that text.
 - Write controls appear only when `app.getHostCapabilities()?.serverTools` is set. Links open only when `openLinks` is set. Otherwise show the URL as text.
+- Make reversible choices one click: one button per decision, with the value already in the tool arguments. Keep a confirmation step only for bulk writes, changes that can't be undone, and actions that force a new review.
 - During a write, disable repeat submission, send a fresh `requestId` and the record's `version`, and show success only after the server confirms. On a version conflict, say "This changed. Ask for the latest list in chat."
 - Compute dates, counts, and "N days overdue" in code. Let the model pick the priority order, and pass record IDs to the card, not free-text reasons. It invents facts in those.
 - Every write is validated on the server. The card never holds OAuth tokens and only calls tools through the host.

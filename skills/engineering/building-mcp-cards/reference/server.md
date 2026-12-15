@@ -45,6 +45,8 @@ Description wording that worked:
 
 Keep the old lookup names when splitting. Existing skills and evals keep working, and old clients simply stop getting a card.
 
+One-click card actions still need server-side safety: give each click its own `requestId`, send the record `version`, and return `version_conflict` when the data changed. For a preview built from external data, sign or encrypt a short-lived token tied to the user, and reject it for anyone else.
+
 Leave app-only tools out of any tool list you show the model, such as a `get_context` catalog. Add a test that every `card_*` tool has `_meta.ui` equal to `{ visibility: ["app"] }`.
 
 ## Stop the model repeating the card
@@ -90,7 +92,7 @@ Return record counts (`counts: { companies, contacts, openTasks }`) from the con
 
 ## Versions and caching
 
-- Hosts cache `ui://` resources by URI. ChatGPT may keep a compatible update at the same URI for up to an hour. Bump `-vN` in the URI every time the card HTML changes, and change it everywhere it's referenced, including tests.
+- Hosts cache `ui://` resources by URI. ChatGPT may keep a compatible update at the same URI for up to an hour. Bump `-vN` in the URI every time the card HTML changes, and change it everywhere it's referenced, including tests. A change to a shared stylesheet or shell changes every card that bundles it, so bump all of those URIs.
 - Hosts cache the tool list too. ChatGPT reads it once when the user connects. A server that builds a new instance per request has no session to send `notifications/tools/list_changed`.
 - Publish a `toolsVersion` constant, have clients send back the version they cached, and show host-specific refresh steps when it differs:
   - ChatGPT: Plugins → the app → **Refresh**, then start a **new chat**, because open chats keep the old list.
